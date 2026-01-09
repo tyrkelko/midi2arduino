@@ -1,15 +1,10 @@
 # midi2arduino: MIDI to Arduino PROGMEM Converter & Player
 
-## Project Overview
+## About This Project (Spec-Kit & AI Assisted Development)
 
-`midi2arduino` is a two-part project designed to convert standard MIDI files into an Arduino-compatible C++ header file, which can then be played on an Arduino or ESP32 board. The project consists of:
+This project was developed using **Spec-Kit**, a methodology and set of tools for Specification-Driven Development. The majority of the code, documentation, and project planning was generated and implemented by an AI agent following the principles and specifications defined within the project's `.specify/` directory.
 
-1.  **Python MIDI Converter**: A command-line tool that processes MIDI files, merges tracks by highest pitch priority (ignoring percussion channels), converts MIDI note numbers to frequencies (Hz), and generates a `pitches.h` header file.
-2.  **Arduino Player**: A static Arduino sketch (`main.cpp`) that reads the generated `pitches.h` file from PROGMEM (program memory) and plays the melody using the `tone()` function.
 
-This allows you to take any MIDI melody and easily embed it into your Arduino projects without complex real-time MIDI parsing on the microcontroller.
-
-## Features
 
 *   Converts multi-track MIDI files into a single monophonic melody.
 *   Prioritizes the highest pitch when notes overlap.
