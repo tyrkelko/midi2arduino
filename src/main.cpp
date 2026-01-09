@@ -34,18 +34,13 @@ void setup() {
 void loop() {
   // Iterate through each note of the melody.
   for (int i = 0; i < melodySize; i++) {
-    // Read the note frequency from PROGMEM on AVR, or directly on other platforms.
-    #if defined(ARDUINO_ARCH_AVR)
-    int note = pgm_read_word_near(notes + i);
-    #else
-    int note = notes[i];
-    #endif
-
-    // Read the note duration from PROGMEM on AVR, or directly on other platforms.
-    #if defined(ARDUINO_ARCH_AVR)
-    int duration = pgm_read_word_near(durations + i);
-    #else
-    int duration = durations[i];
+    // Platform-specific way to read from PROGMEM
+    #ifdef ESP32
+      int note = notes[i];
+      int duration = durations[i];
+    #else // Assume AVR
+      int note = pgm_read_word_near(notes + i);
+      int duration = pgm_read_word_near(durations + i);
     #endif
 
     // Play the note using the tone() function.
