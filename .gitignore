@@ -13,3 +13,18 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# AI and Environment Secrets
+.gemini/
+.google/
+.env
+.specify/
+*.key
+credentials.json
+GEMINI.MD
+
+# PlatformIO
+.pio/
+.build/
+.platformio/
+piolibdeps/

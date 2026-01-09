@@ -112,7 +112,11 @@ def convert_midi_to_progmem(midi_file_path: str) -> str:
 #ifndef PITCHES_H
 #define PITCHES_H
 
-#include <pgmspace.h>
+#if defined(ARDUINO_ARCH_AVR)
+  #include <avr/pgmspace.h>
+#else
+  #include <pgmspace.h>
+#endif
 
 const int notes[] PROGMEM = {{{notes_str}}};
 const int durations[] PROGMEM = {{{durations_str}}};

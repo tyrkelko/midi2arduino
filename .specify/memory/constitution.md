@@ -1,50 +1,52 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: None -> 1.0.0
+- List of modified principles: N/A (initial creation)
+- Added sections: Core Principles, Technical Stack, Python Logic & Validation, Arduino Logic, Coding Standards, Governance
+- Removed sections: N/A
+- Templates requiring updates:
+    - `.specify/templates/plan-template.md` (✅ updated)
+    - `.specify/templates/spec-template.md` (✅ updated)
+    - `.specify/templates/tasks-template.md` (✅ updated)
+- Follow-up TODOs: None
+-->
 
-## Core Principles
+# midi2arduino Constitution
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+This document defines the immutable principles and technical constraints for the midi2arduino project. All AI-generated code, documentation, and plans must adhere to these rules.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+## 1. Core Principles
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- **Documentation Language:** All code documentation, comments, and commit messages MUST be in English.
+- **Architectural Pattern:** Spec-Driven Development (SDD). The system is split into a **Python-based Generator** and a **Static C++ Player**.
+- **Source of Truth:** The generated `pitches.h` is the only bridge between the Python script and the Arduino code.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+## 2. Technical Stack
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- **Environment:** Compatible with Visual Studio (Python 3.12+) and Arduino IDE/PlatformIO (C++).
+- **Python Dependencies:** `mido` for MIDI processing, `argparse` for CLI.
+- **Arduino Hardware:** Standard Arduino (Uno/Nano/ESP32) using the `tone()` function.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## 3. Python Logic & Validation
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- **Input Validation:** The script must verify if the file exists and is a valid MIDI format. If invalid, it must exit with a clear usage message and non-zero exit code.
+- **Track Handling:**
+    - Ignore MIDI Channel 10 (Percussion) to avoid tonal noise.
+    - Default to merging all tracks into a single melody sequence.
+- **Output:** Generate a C++ header file (`pitches.h`) containing `PROGMEM` arrays to conserve Arduino SRAM.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## 4. Arduino Logic
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- **Static Code:** The `.ino` file should be logic-only, designed to iterate through the arrays defined in the header.
+- **Memory Management:** Must use `pgm_read_word` (or equivalent) to access data from Flash memory.
+
+## 5. Coding Standards
+
+- Use clear, descriptive variable names.
+- Follow PEP 8 for Python and Arduino/C++ style guides for C code.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution is the single source of truth for project-level technical decisions. All development, code reviews, and automated tooling must enforce these principles. Amendments to this document require a new version to be ratified and dated.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-01-09 | **Last Amended**: 2026-01-09
