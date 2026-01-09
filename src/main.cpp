@@ -34,14 +34,12 @@ void setup() {
 void loop() {
   // Iterate through each note of the melody.
   for (int i = 0; i < melodySize; i++) {
-    // Platform-specific way to read from PROGMEM
-    #ifdef ESP32
-      int note = notes[i];
-      int duration = durations[i];
-    #else // Assume AVR
-      int note = pgm_read_word_near(notes + i);
-      int duration = pgm_read_word_near(durations + i);
-    #endif
+    // Read the note frequency from PROGMEM.
+    // pgm_read_word_near is used to read a 16-bit integer (word) from flash.
+    int note = pgm_read_word_near(notes + i);
+
+    // Read the note duration from PROGMEM.
+    int duration = pgm_read_word_near(durations + i);
 
     // Play the note using the tone() function.
     // The format is tone(pin, frequency, duration).

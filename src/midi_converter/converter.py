@@ -89,7 +89,7 @@ def convert_midi_to_progmem(midi_file_path: str) -> str:
 #ifndef PITCHES_H
 #define PITCHES_H
 
-#include <avr/pgmspace.h>
+#include <pgmspace.h>
 
 const int notes[] PROGMEM = {{{notes_str}}};
 const int durations[] PROGMEM = {{{durations_str}}};
