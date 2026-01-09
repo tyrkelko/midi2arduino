@@ -6,10 +6,22 @@ import mido
 from .constants import PERCUSSION_CHANNEL
 
 
+def midi_to_hz(note: int) -> int:
+    """
+    Converts a MIDI note number to its corresponding frequency in Hertz.
+    A note of 0 is treated as a rest and remains 0.
+    """
+    if note == 0:
+        return 0  # Rest
+    # A4 = MIDI note 69 = 440 Hz
+    frequency = 440.0 * (2.0 ** ((note - 69.0) / 12.0))
+    return int(round(frequency))
+
+
 def convert_midi_to_progmem(midi_file_path: str) -> str:
     """
     Loads a MIDI file, processes it with a robust time-based algorithm,
-    and returns the PROGMEM header content.
+    and returns the PROGMEM header content with frequencies in Hz.
 
     Args:
         midi_file_path: The path to the input MIDI file.
@@ -31,11 +43,9 @@ def convert_midi_to_progmem(midi_file_path: str) -> str:
     tempo = 500000  # Default tempo (120 bpm)
     ticks_per_beat = midi_file.ticks_per_beat or 480
 
-    # Use a dictionary to track the start time of active notes
     active_notes = {}
 
     for msg in mido.merge_tracks(midi_file.tracks):
-        # Update current time
         delta_ticks = msg.time
         current_time_ms += mido.tick2second(delta_ticks, ticks_per_beat, tempo) * 1000
 
@@ -44,14 +54,12 @@ def convert_midi_to_progmem(midi_file_path: str) -> str:
         elif 'channel' in msg.__dict__ and msg.channel == PERCUSSION_CHANNEL:
             continue
         elif msg.type == "note_on" and msg.velocity > 0:
-            # Store the note and its start time
             active_notes[msg.note] = current_time_ms
         elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
             if msg.note in active_notes:
-                # Note has ended, create an event
                 start_time = active_notes.pop(msg.note)
                 end_time = current_time_ms
-                if end_time > start_time:  # Only add notes with positive duration
+                if end_time > start_time:
                     events.append({
                         "pitch": msg.note,
                         "start": start_time,
@@ -60,11 +68,9 @@ def convert_midi_to_progmem(midi_file_path: str) -> str:
 
     # --- Step 2: Use a scan-line algorithm to determine the melody ---
     if not events:
-        # Handle empty or silent MIDI files
         final_notes = []
         final_durations = []
     else:
-        # Get all unique time points (starts and ends of notes)
         time_points = set()
         for event in events:
             time_points.add(event["start"])
@@ -74,17 +80,15 @@ def convert_midi_to_progmem(midi_file_path: str) -> str:
 
         final_notes = []
         final_durations = []
-        last_time = sorted_times[0]
-
+        
         for i in range(len(sorted_times) - 1):
             current_time = sorted_times[i]
             next_time = sorted_times[i+1]
             duration = next_time - current_time
 
-            if duration < 1:  # Ignore tiny slivers of time
+            if duration < 1:
                 continue
 
-            # Find the highest note active during this time slice
             mid_point_time = current_time + duration / 2
             highest_pitch = 0
             for event in events:
@@ -92,16 +96,16 @@ def convert_midi_to_progmem(midi_file_path: str) -> str:
                     if event["pitch"] > highest_pitch:
                         highest_pitch = event["pitch"]
             
-            # Append the note/rest and its duration
             if final_notes and final_notes[-1] == highest_pitch:
-                # If the pitch is the same as the last one, just extend the duration
                 final_durations[-1] += round(duration)
             else:
                 final_notes.append(highest_pitch)
                 final_durations.append(round(duration))
     
-    # --- Step 3: Generate the C++ header file ---
-    notes_str = ", ".join(map(str, final_notes))
+    # --- Step 3: Convert MIDI notes to frequencies and generate header ---
+    final_frequencies = [midi_to_hz(note) for note in final_notes]
+    
+    notes_str = ", ".join(map(str, final_frequencies))
     durations_str = ", ".join(map(str, final_durations))
 
     header = f"""
@@ -112,7 +116,7 @@ def convert_midi_to_progmem(midi_file_path: str) -> str:
 
 const int notes[] PROGMEM = {{{notes_str}}};
 const int durations[] PROGMEM = {{{durations_str}}};
-const int melodySize = {len(final_notes)};
+const int melodySize = {len(final_frequencies)};
 
 #endif
 """
