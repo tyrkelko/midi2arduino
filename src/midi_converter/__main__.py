@@ -23,9 +23,10 @@ def main() -> None:
 
     try:
         header_content = convert_midi_to_progmem(args.midi_file)
-        with open("pitches.h", "w") as f:
+        output_path = os.path.join("include", "pitches.h")
+        with open(output_path, "w") as f:
             f.write(header_content)
-        print(f"Successfully converted {args.midi_file} to pitches.h")
+        print(f"Successfully converted {args.midi_file} to {output_path}")
     except ValueError as e:
         print(f"Error: {e}")
         exit(1)
