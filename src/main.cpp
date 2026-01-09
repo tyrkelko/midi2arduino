@@ -10,7 +10,7 @@
  * All documentation is in English.
  */
 
-#include "pitches.h"
+#include <avr/pitches.h>
 
 // Define the pin where the speaker/buzzer is connected.
 const int SPEAKER_PIN = 8;
