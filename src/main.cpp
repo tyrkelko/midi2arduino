@@ -10,6 +10,9 @@
  * All documentation is in English.
  */
 
+#include <Arduino.h>
+#include <pgmspace.h>
+
 #include <avr/pitches.h>
 
 // Define the pin where the speaker/buzzer is connected.
